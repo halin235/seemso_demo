@@ -1,321 +1,341 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  TextInput,
-  ScrollView,
-  TouchableOpacity,
-  FlatList,
+  View, Text, StyleSheet, TextInput,
+  ScrollView, TouchableOpacity, FlatList, Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Colors, Typography, Spacing, Radius, Shadow } from '../../constants/theme';
-import NPCDialogueScreen from './dialogue/NPCDialogueScreen';
 
 /**
- * 탭 3: 상황 검색 (Situation Search)
- * @design/seemso_depth30_search_main.png 참조
- * @design/seemso_depth31_dialogue.png 참조
+ * 탭 3: 상황 검색 — 첫화면
+ * @design/탭 3 첫화면.png
+ *
+ * 다크 테마 레이아웃:
+ *  - 헤더: "Search Situations" + 🔥 스트릭 배지
+ *  - 검색 바 + 🎤 마이크
+ *  - 카테고리 필터 필 (가로 스크롤)
+ *  - "5/21 Completed" 배지 + "Keep learning!"
+ *  - 카테고리별 섹션 + 2열 카드 그리드
  */
 
-const CATEGORIES = [
-  { id: 'all', label: '전체', color: Colors.primary },
-  { id: 'home', label: '가정', color: Colors.categoryHome },
-  { id: 'hospital', label: '병원', color: Colors.categoryHospital },
-  { id: 'cafe', label: '카페', color: Colors.categoryCafe },
-  { id: 'hotel', label: '호텔', color: Colors.categoryHotel },
-  { id: 'mart', label: '마트', color: Colors.categoryMart },
-];
+const { width } = Dimensions.get('window');
+const CARD_W = (width - 16 * 2 - 12) / 2;
 
-const SCENARIOS = [
-  {
-    id: 1,
-    category: 'home',
-    categoryLabel: '가정',
-    difficulty: '쉬움',
-    stars: 3,
-    title: '세탁기 고장을 수리기사에게 설명하기',
-    status: 'mastered',
-    clearCount: 3,
-  },
-  {
-    id: 2,
-    category: 'hospital',
-    categoryLabel: '병원',
-    difficulty: '보통',
-    stars: 2,
-    title: '응급실에서 증상 설명하기',
-    status: 'in_progress',
-    clearCount: 2,
-  },
-  {
-    id: 3,
-    category: 'hotel',
-    categoryLabel: '호텔',
-    difficulty: '어려움',
-    stars: 3,
-    title: '호텔 룸 업그레이드 요청하기',
-    status: 'not_started',
-    clearCount: 0,
-  },
-  {
-    id: 4,
-    category: 'home',
-    categoryLabel: '룸메이트',
-    difficulty: '쉬움',
-    stars: 1,
-    title: '룸메이트에게 청소 분담 제안하기',
-    status: 'not_started',
-    clearCount: 0,
-  },
-];
-
-const categoryColor: Record<string, string> = {
-  home: Colors.categoryHome,
-  hospital: Colors.categoryHospital,
-  cafe: Colors.categoryCafe,
-  hotel: Colors.categoryHotel,
-  mart: Colors.categoryMart,
+// ─── 다크 컬러 팔레트 (@design/탭 3 첫화면.png) ─────────────────
+const D = {
+  bg:         '#0D0D1A',
+  card:       '#1A1A2E',
+  cardBorder: '#2D2D48',
+  purple:     '#7C3AED',
+  purpleLight:'#8B5CF6',
+  green:      '#22C55E',
+  greenBg:    'rgba(34,197,94,0.15)',
+  orange:     '#F97316',
+  text:       '#F9FAFB',
+  textSub:    '#9CA3AF',
+  textMuted:  '#6B7280',
+  gold:       '#FBBF24',
 };
 
-interface ScenarioItem {
-  id: number;
-  category: string;
-  categoryLabel: string;
-  difficulty: string;
-  stars: number;
-  title: string;
-  status: string;
-  clearCount: number;
+// ─── 카테고리 ────────────────────────────────────────────────────
+const CATEGORIES = [
+  { id: 'all',      label: 'All',      color: D.purple },
+  { id: 'home',     label: 'Home',     color: '#EC4899' },
+  { id: 'hospital', label: 'Hospital', color: '#3B82F6' },
+  { id: 'cafe',     label: 'Cafe',     color: '#F59E0B' },
+  { id: 'hotel',    label: 'Hotel',    color: '#10B981' },
+  { id: 'mart',     label: 'Mart',     color: '#8B5CF6' },
+];
+
+// ─── 시나리오 데이터 ─────────────────────────────────────────────
+export interface Scenario {
+  id:             number;
+  category:       string;
+  categoryLabel:  string;
+  difficulty:     'Easy' | 'Normal' | 'Hard';
+  stars:          number;
+  title:          string;
+  titleEn:        string;
+  status:         'done' | 'in-progress' | 'locked';
+  clearCount:     number;
+  icon:           string;
+  situation:      string;
+  goal:           string;
+  totalDialogues: number;
 }
 
-export default function SituationsScreen() {
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [query, setQuery] = useState('');
-  const [activeScenario, setActiveScenario] = useState<ScenarioItem | null>(null);
+export const SCENARIOS: Scenario[] = [
+  {
+    id: 1, category: 'home', categoryLabel: 'Home', difficulty: 'Easy', stars: 1,
+    title: '세탁기 고장 수리 요청하기', titleEn: 'Explaining a Washer Breakdown',
+    status: 'done', clearCount: 3, icon: '🔧',
+    situation: 'The washing machine has stopped working. You need to explain the situation to a repair technician.',
+    goal: 'Accurately describe symptoms like noise and drainage errors in English and request a repair.',
+    totalDialogues: 7,
+  },
+  {
+    id: 2, category: 'hospital', categoryLabel: 'Hospital', difficulty: 'Normal', stars: 2,
+    title: '응급실에서 증상 설명하기', titleEn: 'Describing Symptoms in the ER',
+    status: 'in-progress', clearCount: 2, icon: '🏥',
+    situation: 'You are at the emergency room and need to explain your symptoms to the doctor.',
+    goal: 'Clearly communicate your pain level, symptoms, and medical history in English.',
+    totalDialogues: 6,
+  },
+  {
+    id: 3, category: 'hotel', categoryLabel: 'Hotel', difficulty: 'Hard', stars: 3,
+    title: '호텔 룸 업그레이드 요청하기', titleEn: 'Requesting a Hotel Room Upgrade',
+    status: 'locked', clearCount: 0, icon: '🏨',
+    situation: 'You want to request a room upgrade at the hotel front desk.',
+    goal: 'Politely negotiate and request a room upgrade using appropriate hotel vocabulary.',
+    totalDialogues: 5,
+  },
+  {
+    id: 4, category: 'home', categoryLabel: 'Home', difficulty: 'Easy', stars: 1,
+    title: '룸메이트에게 청소 분담 제안하기', titleEn: 'Proposing Chore Division',
+    status: 'locked', clearCount: 0, icon: '🧹',
+    situation: 'You want to discuss chore responsibilities with your roommate.',
+    goal: 'Negotiate a fair division of household chores in a polite and assertive way.',
+    totalDialogues: 6,
+  },
+  {
+    id: 5, category: 'cafe', categoryLabel: 'Cafe', difficulty: 'Easy', stars: 1,
+    title: '카페에서 커스텀 음료 주문하기', titleEn: 'Ordering a Custom Drink',
+    status: 'in-progress', clearCount: 1, icon: '☕',
+    situation: 'You are at a cafe and want to customize your drink order.',
+    goal: 'Order a customized coffee drink with specific instructions in English.',
+    totalDialogues: 4,
+  },
+  {
+    id: 6, category: 'mart', categoryLabel: 'Mart', difficulty: 'Normal', stars: 2,
+    title: '마트에서 물건 위치 묻기', titleEn: 'Asking for Item Locations',
+    status: 'locked', clearCount: 0, icon: '🛒',
+    situation: 'You cannot find an item at the supermarket and need to ask for help.',
+    goal: 'Ask store staff for directions to specific items and understand their guidance.',
+    totalDialogues: 5,
+  },
+];
 
-  if (activeScenario) {
-    return (
-      <NPCDialogueScreen
-        scenarioTitle={activeScenario.title}
-        categoryLabel={activeScenario.categoryLabel}
-        categoryColor={categoryColor[activeScenario.category] ?? Colors.primary}
-        onBack={() => setActiveScenario(null)}
-        onComplete={() => setActiveScenario(null)}
-      />
-    );
-  }
+const TOTAL_SCENARIOS   = 21;
+const DONE_COUNT        = SCENARIOS.filter((s) => s.status === 'done').length;
+const STREAK_DAYS       = 14;
+
+interface Props {
+  onSelectScenario: (s: Scenario) => void;
+}
+
+export default function SituationsScreen({ onSelectScenario }: Props) {
+  const [activeCat, setActiveCat]   = useState('all');
+  const [query,     setQuery]       = useState('');
 
   const filtered = SCENARIOS.filter((s) => {
-    const matchCat = selectedCategory === 'all' || s.category === selectedCategory;
-    const matchQuery = query === '' || s.title.includes(query);
-    return matchCat && matchQuery;
+    const matchCat  = activeCat === 'all' || s.category === activeCat;
+    const matchQ    = query === '' || s.titleEn.toLowerCase().includes(query.toLowerCase()) || s.title.includes(query);
+    return matchCat && matchQ;
   });
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      {/* 헤더 */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>상황 검색</Text>
-      </View>
+  // 카테고리별 그룹핑
+  const sections = CATEGORIES.filter((c) => c.id !== 'all').map((c) => ({
+    category: c,
+    items: filtered.filter((s) => s.category === c.id),
+  })).filter((s) => s.items.length > 0);
 
-      {/* 검색 바 — @design/seemso_depth30_search_main.png */}
-      <View style={styles.searchRow}>
-        <View style={styles.searchBar}>
-          <Text style={styles.searchIcon}>🔍</Text>
-          <TextInput
-            style={styles.searchInput}
-            placeholder="상황을 검색해 보세요 (예: 세탁기, 층간소음)"
-            placeholderTextColor={Colors.textTertiary}
-            value={query}
-            onChangeText={setQuery}
-          />
-          {query.length > 0 && (
-            <TouchableOpacity onPress={() => setQuery('')}>
-              <Text style={styles.clearBtn}>✕</Text>
-            </TouchableOpacity>
-          )}
+  return (
+    <SafeAreaView style={s.safe}>
+      {/* ── 헤더 ── */}
+      <View style={s.header}>
+        <Text style={s.headerTitle}>Search Situations</Text>
+        <View style={s.streakBadge}>
+          <Text style={s.streakFire}>🔥</Text>
+          <Text style={s.streakText}>{STREAK_DAYS} Days</Text>
         </View>
       </View>
 
-      {/* 카테고리 칩 — @design/seemso_depth30_search_main.png */}
+      {/* ── 검색 바 ── */}
+      <View style={s.searchWrap}>
+        <View style={s.searchBar}>
+          <Text style={s.searchIcon}>🔍</Text>
+          <TextInput
+            style={s.searchInput}
+            placeholder="Search for a situation"
+            placeholderTextColor={D.textMuted}
+            value={query} onChangeText={setQuery}
+          />
+          <TouchableOpacity activeOpacity={0.7}>
+            <Text style={s.micIcon}>🎤</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* ── 카테고리 필터 ── */}
       <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.chips}
+        horizontal showsHorizontalScrollIndicator={false}
+        contentContainerStyle={s.catRow}
+        style={s.catScroll}
       >
-        {CATEGORIES.map((cat) => {
-          const active = selectedCategory === cat.id;
-          return (
-            <TouchableOpacity
-              key={cat.id}
-              style={[
-                styles.chip,
-                active
-                  ? { backgroundColor: cat.color, borderColor: cat.color }
-                  : { backgroundColor: '#fff', borderColor: Colors.border },
-              ]}
-              onPress={() => setSelectedCategory(cat.id)}
-              activeOpacity={0.8}
-            >
-              <Text style={[styles.chipText, { color: active ? '#fff' : Colors.textSecondary }]}>
-                {cat.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-        <TouchableOpacity style={[styles.chip, { backgroundColor: '#fff', borderColor: Colors.border }]}>
-          <Text style={[styles.chipText, { color: Colors.textSecondary }]}>→ 더보기</Text>
-        </TouchableOpacity>
+        {CATEGORIES.map((c) => (
+          <TouchableOpacity
+            key={c.id}
+            style={[s.catPill, activeCat === c.id && { backgroundColor: D.purple }]}
+            onPress={() => setActiveCat(c.id)}
+            activeOpacity={0.8}
+          >
+            <Text style={[s.catPillText, activeCat === c.id && { color: '#fff' }]}>
+              {c.label}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </ScrollView>
 
-      {/* 시나리오 목록 */}
-      <FlatList
-        data={filtered}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.list}
-        showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={styles.scenarioCard} activeOpacity={0.85} onPress={() => setActiveScenario(item)}>
-            <View style={styles.scenarioTop}>
-              <View style={styles.scenarioMeta}>
-                {/* 카테고리 배지 — @design/seemso_depth30_search_main.png */}
-                <View style={[styles.catBadge, { backgroundColor: (categoryColor[item.category] || Colors.primary) + '22' }]}>
-                  <Text style={[styles.catBadgeText, { color: categoryColor[item.category] || Colors.primary }]}>
-                    {item.categoryLabel}
-                  </Text>
-                </View>
-                <View style={styles.diffBadge}>
-                  {'⭐'.repeat(item.stars)}
-                  <Text style={styles.diffText}> {item.difficulty}</Text>
-                </View>
-              </View>
-              {item.status === 'mastered' && (
-                <Text style={styles.masteredLabel}>완전 마스터</Text>
-              )}
-            </View>
-            <Text style={styles.scenarioTitle}>{item.title}</Text>
-            <View style={styles.scenarioBottom}>
-              <View style={styles.starsRow}>
-                {[1, 2, 3].map((s) => (
-                  <Text key={s} style={{ color: s <= item.clearCount ? Colors.xpGoldDark : Colors.border }}>
-                    ★
-                  </Text>
+      {/* ── 진행도 배지 ── */}
+      <View style={s.progressRow}>
+        <View style={s.doneBadge}>
+          <Text style={s.doneBadgeText}>{DONE_COUNT}/{TOTAL_SCENARIOS} Completed</Text>
+        </View>
+        <Text style={s.keepLearning}>Keep learning!</Text>
+      </View>
+
+      {/* ── 시나리오 목록 ── */}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={s.listContent}>
+        {sections.length === 0 ? (
+          <View style={s.emptyState}>
+            <Text style={s.emptyIcon}>🔍</Text>
+            <Text style={s.emptyText}>검색 결과가 없어요</Text>
+          </View>
+        ) : (
+          sections.map(({ category, items }) => (
+            <View key={category.id}>
+              <Text style={s.sectionHeader}>{category.label}</Text>
+              <View style={s.gridRow}>
+                {items.map((item) => (
+                  <ScenarioCard
+                    key={item.id} item={item}
+                    onPress={() => item.status !== 'locked' && onSelectScenario(item)}
+                  />
                 ))}
               </View>
-              <Text style={styles.clearStatus}>
-                {item.status === 'not_started' ? '미완료' : `clear_status: ${item.clearCount}`}
-              </Text>
             </View>
-          </TouchableOpacity>
+          ))
         )}
-        ListFooterComponent={
-          <Text style={styles.infiniteHint}>∶ 무한 스크롤 · 20개씩 로드</Text>
-        }
-      />
+        <View style={{ height: 32 }} />
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: Colors.bgSecondary },
-  header: {
-    paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.md,
-    backgroundColor: Colors.bgPrimary,
-    alignItems: 'center',
-  },
-  headerTitle: {
-    fontSize: Typography.md,
-    fontWeight: Typography.semibold,
-    color: Colors.textPrimary,
-  },
+// ─── 시나리오 카드 (@design/탭 3 첫화면.png 카드 디자인) ─────────
+function ScenarioCard({ item, onPress }: { item: Scenario; onPress: () => void }) {
+  const isLocked = item.status === 'locked';
+  const isDone   = item.status === 'done';
 
-  searchRow: {
-    paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.sm,
-    backgroundColor: Colors.bgPrimary,
-  },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: Colors.bgSecondary,
-    borderRadius: Radius.md,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 10,
-    gap: Spacing.sm,
+  return (
+    <TouchableOpacity
+      style={[cs.card, isLocked && cs.cardLocked]}
+      onPress={onPress}
+      activeOpacity={0.85}
+    >
+      {/* 썸네일 영역 */}
+      <View style={cs.thumb}>
+        {isDone && (
+          <View style={cs.doneBadge}>
+            <Text style={cs.doneBadgeText}>DONE</Text>
+          </View>
+        )}
+        {isLocked && (
+          <View style={cs.lockedOverlay}>
+            <Text style={cs.lockedIcon}>🔒</Text>
+          </View>
+        )}
+        <Text style={cs.thumbIcon}>{item.icon}</Text>
+        {!isLocked && (
+          <View style={cs.playBtn}>
+            <Text style={cs.playIcon}>▶</Text>
+          </View>
+        )}
+      </View>
+
+      {/* 카드 정보 */}
+      <View style={cs.info}>
+        <Text style={cs.meta} numberOfLines={1}>
+          {item.categoryLabel} · {item.difficulty}
+        </Text>
+        <Text style={cs.title} numberOfLines={2}>{item.titleEn}</Text>
+        {/* 별점 */}
+        <View style={cs.starRow}>
+          {Array.from({ length: 3 }).map((_, i) => (
+            <Text key={i} style={[cs.star, i < item.stars && cs.starFilled]}>★</Text>
+          ))}
+        </View>
+      </View>
+    </TouchableOpacity>
+  );
+}
+
+// ─── 스타일 ──────────────────────────────────────────────────────
+const s = StyleSheet.create({
+  safe:        { flex: 1, backgroundColor: D.bg },
+  header:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 8 },
+  headerTitle: { fontSize: 22, fontWeight: '700', color: D.text },
+  streakBadge: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(249,115,22,0.15)', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6, gap: 4 },
+  streakFire:  { fontSize: 14 },
+  streakText:  { fontSize: 13, fontWeight: '700', color: D.orange },
+
+  searchWrap:  { paddingHorizontal: 16, paddingBottom: 12 },
+  searchBar:   { flexDirection: 'row', alignItems: 'center', backgroundColor: D.card, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, gap: 10, borderWidth: 1, borderColor: D.cardBorder },
+  searchIcon:  { fontSize: 16 },
+  searchInput: { flex: 1, fontSize: 14, color: D.text },
+  micIcon:     { fontSize: 18 },
+
+  catScroll:   { maxHeight: 44 },
+  catRow:      { paddingHorizontal: 16, gap: 8, alignItems: 'center', paddingBottom: 4 },
+  catPill:     { paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20, borderWidth: 1, borderColor: D.cardBorder, backgroundColor: D.card },
+  catPillText: { fontSize: 13, fontWeight: '600', color: D.textSub },
+
+  progressRow:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12 },
+  doneBadge:      { backgroundColor: D.greenBg, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 5 },
+  doneBadgeText:  { fontSize: 12, fontWeight: '700', color: D.green },
+  keepLearning:   { fontSize: 13, color: D.textSub },
+
+  listContent:  { paddingHorizontal: 16, paddingTop: 4 },
+  sectionHeader:{ fontSize: 18, fontWeight: '700', color: D.text, marginBottom: 12, marginTop: 4 },
+  gridRow:      { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 24 },
+
+  emptyState: { alignItems: 'center', paddingTop: 60, gap: 12 },
+  emptyIcon:  { fontSize: 40 },
+  emptyText:  { fontSize: 16, color: D.textSub },
+});
+
+const cs = StyleSheet.create({
+  card: {
+    width: CARD_W,
+    backgroundColor: D.card,
+    borderRadius: 16,
+    overflow: 'hidden',
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: D.cardBorder,
   },
-  searchIcon: { fontSize: 16 },
-  searchInput: {
-    flex: 1,
-    fontSize: Typography.sm,
-    color: Colors.textPrimary,
-  },
-  clearBtn: { fontSize: 14, color: Colors.textTertiary, padding: 2 },
+  cardLocked: { opacity: 0.55 },
 
-  chips: {
-    paddingHorizontal: Spacing.base,
-    paddingVertical: Spacing.sm,
-    gap: Spacing.sm,
-    backgroundColor: Colors.bgPrimary,
-  },
-  chip: {
-    borderWidth: 1.5,
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.md,
-    paddingVertical: 6,
-  },
-  chipText: { fontSize: Typography.sm, fontWeight: Typography.medium },
-
-  list: { padding: Spacing.base, gap: Spacing.sm, paddingBottom: Spacing.xxxl },
-
-  scenarioCard: {
-    backgroundColor: Colors.bgPrimary,
-    borderRadius: Radius.lg,
-    padding: Spacing.base,
-    ...Shadow.sm,
-  },
-  scenarioTop: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  thumb: {
+    height: CARD_W * 0.7,
+    backgroundColor: '#1E1440',
     alignItems: 'center',
-    marginBottom: Spacing.sm,
+    justifyContent: 'center',
+    position: 'relative',
   },
-  scenarioMeta: { flexDirection: 'row', gap: Spacing.sm, alignItems: 'center' },
-  catBadge: {
-    borderRadius: Radius.full,
-    paddingHorizontal: Spacing.sm,
-    paddingVertical: 3,
-  },
-  catBadgeText: { fontSize: Typography.xs, fontWeight: Typography.semibold },
-  diffBadge: { flexDirection: 'row', alignItems: 'center' },
-  diffText: { fontSize: Typography.xs, color: Colors.textSecondary },
-  masteredLabel: {
-    fontSize: Typography.xs,
-    color: Colors.textTertiary,
-    fontWeight: Typography.medium,
-  },
-  scenarioTitle: {
-    fontSize: Typography.base,
-    fontWeight: Typography.semibold,
-    color: Colors.textPrimary,
-    marginBottom: Spacing.sm,
-    lineHeight: Typography.lineHeightBase,
-  },
-  scenarioBottom: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  starsRow: { flexDirection: 'row', gap: 2 },
-  clearStatus: { fontSize: Typography.xs, color: Colors.textTertiary },
+  thumbIcon:    { fontSize: 42, zIndex: 1 },
 
-  infiniteHint: {
-    textAlign: 'center',
-    fontSize: Typography.xs,
-    color: Colors.textTertiary,
-    paddingVertical: Spacing.base,
-  },
+  doneBadge:    { position: 'absolute', top: 8, left: 8, backgroundColor: D.green, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3, zIndex: 5 },
+  doneBadgeText:{ fontSize: 10, fontWeight: '800', color: '#fff', letterSpacing: 0.5 },
+
+  lockedOverlay:{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', alignItems: 'center', justifyContent: 'center', zIndex: 5 },
+  lockedIcon:   { fontSize: 28 },
+
+  playBtn:  { position: 'absolute', bottom: 10, right: 10, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', zIndex: 3 },
+  playIcon: { fontSize: 12, color: '#fff', marginLeft: 2 },
+
+  info:     { padding: 10, gap: 4 },
+  meta:     { fontSize: 11, color: D.textMuted, fontWeight: '500' },
+  title:    { fontSize: 13, fontWeight: '700', color: D.text, lineHeight: 18 },
+  starRow:  { flexDirection: 'row', gap: 1, marginTop: 2 },
+  star:     { fontSize: 12, color: D.cardBorder },
+  starFilled:{ color: D.gold },
 });

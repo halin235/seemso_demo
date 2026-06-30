@@ -5,7 +5,7 @@ import { Colors, Typography, Spacing } from '../constants/theme';
 
 import HomeScreen from '../screens/tabs/HomeScreen';
 import PlacesStack from './PlacesStack';
-import SituationsScreen from '../screens/tabs/SituationsScreen';
+import SituationsStack from './SituationsStack';
 import VocabScreen from '../screens/tabs/VocabScreen';
 import SettingsScreen from '../screens/tabs/SettingsScreen';
 
@@ -23,7 +23,7 @@ const Tab = createBottomTabNavigator();
 const TAB_CONFIG = [
   { name: 'Home',       label: '홈',   icon: '🏠', component: HomeScreen },
   { name: 'Places',     label: '장소', icon: '🗺️', component: PlacesStack },
-  { name: 'Situations', label: '상황', icon: '📋', component: SituationsScreen },
+  { name: 'Situations', label: '상황', icon: '📋', component: SituationsStack },
   { name: 'Vocab',      label: '단어', icon: '🔍', component: VocabScreen },
   { name: 'Settings',   label: '설정', icon: '⚙️', component: SettingsScreen },
 ];

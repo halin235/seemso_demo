@@ -78,93 +78,123 @@ function MapVisual() {
   );
 }
 
-// Slide 2: NPC 대화 — @design/seemso_depth31_dialogue.png
-function DialogueVisual() {
+// Slide 2: 영상통화 AI 대화 — @design/탭 3 Main.png 참조
+function VideoCallVisual() {
   return (
-    <View style={visual.dialogueContainer}>
-      {/* 헤더 */}
-      <View style={visual.dialogueHeader}>
-        <View style={visual.categoryChip}>
-          <Text style={visual.categoryChipText}>가정</Text>
+    <View style={visual.vcContainer}>
+      {/* 영상 영역 */}
+      <View style={visual.vcScreen}>
+        <View style={visual.vcLiveBadge}>
+          <View style={visual.vcLiveDot} />
+          <Text style={visual.vcLiveText}>LIVE</Text>
         </View>
-        <Text style={visual.dialogueTitle}>세탁기 고장 설명하기</Text>
-        <Text style={visual.dialogueProgress}>3 / 7 대화</Text>
-      </View>
-      {/* NPC 메시지 */}
-      <View style={visual.npcBubbleRow}>
-        <View style={visual.npcAvatar}><Text>🤖</Text></View>
-        <View style={visual.npcBubble}>
-          <Text style={visual.npcText}>Hello! What seems to be{'\n'}the problem today?</Text>
+        <View style={visual.vcAvatar}>
+          <Text style={visual.vcAvatarEmoji}>🤖</Text>
         </View>
-      </View>
-      {/* 유저 메시지 */}
-      <View style={visual.userBubbleRow}>
-        <View style={visual.userBubble}>
-          <Text style={visual.userText}>My washing machine{'\n'}is broken.</Text>
+        {/* NPC 이름 */}
+        <Text style={visual.vcNpcName}>수리기사 NPC</Text>
+        {/* 웨이브 (말하는 중) */}
+        <View style={visual.vcWaveRow}>
+          {[14, 22, 18, 26, 16].map((h, i) => (
+            <View key={i} style={[visual.vcWaveBar, { height: h }]} />
+          ))}
         </View>
       </View>
-      {/* 응답 선택 */}
-      <Text style={visual.replyLabel}>— 응답 선택 —</Text>
-      <View style={visual.replyOption}>
-        <Text style={visual.replyText}>It makes a loud noise and stops mid-cycle.</Text>
+      {/* 자막 버블 */}
+      <View style={visual.vcSubtitle}>
+        <Text style={visual.vcSubtitleText}>"Can you describe the issue{'\n'}in more detail?"</Text>
+      </View>
+      {/* 셀프뷰 + 컨트롤 */}
+      <View style={visual.vcControls}>
+        <View style={visual.vcSelfView}><Text style={{ fontSize: 16 }}>🧑</Text></View>
+        <View style={[visual.vcCtrlBtn, { backgroundColor: '#374151' }]}><Text>🎤</Text></View>
+        <View style={[visual.vcCtrlBtn, { backgroundColor: '#EF4444' }]}><Text>📵</Text></View>
       </View>
     </View>
   );
 }
 
-// Slide 3: 추격자 퀴즈 — @design/seemso_depth20A_quiz_modal.png
-function QuizVisual() {
+// Slide 3: 나만의 단어장 — @design/나만의 단어장.png 참조
+function VocabVisual() {
+  const words = [
+    { word: 'leak',       meaning: '누수, 새다',    fav: false },
+    { word: 'meticulous', meaning: '꼼꼼한, 세심한', fav: true  },
+    { word: 'resilient',  meaning: '회복력이 있는',  fav: false },
+  ];
   return (
-    <View style={visual.quizContainer}>
-      {/* 추격자 */}
-      <View style={visual.chaserBadge}>
-        <Text style={visual.chaserBadgeEmoji}>👾</Text>
+    <View style={visual.vocabContainer}>
+      {/* 세션 헤더 */}
+      <View style={visual.vocabHeader}>
+        <Text style={visual.vocabSessionLabel}>STUDY SESSION</Text>
+        <Text style={visual.vocabCount}>3 / 50 words</Text>
       </View>
-      <Text style={visual.quizCaption}>잡혔다! 퀴즈를 풀어야 탈출!</Text>
-      {/* 타이머 바 */}
-      <View style={visual.timerRow}>
-        <Text style={visual.timerLabel}>남은 시간</Text>
-        <Text style={visual.timerNumber}>18</Text>
+      {/* 진행 바 */}
+      <View style={visual.vocabProgressTrack}>
+        <LinearGradient
+          colors={['#10B981', '#7C3AED']}
+          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }}
+          style={visual.vocabProgressFill}
+        />
       </View>
-      <View style={visual.timerBar}>
-        <View style={[visual.timerFill, { backgroundColor: Colors.success, width: '60%' }]} />
-        <View style={[visual.timerFill, { backgroundColor: Colors.xpGoldDark, width: '25%' }]} />
-        <View style={[visual.timerFill, { backgroundColor: Colors.danger, width: '15%' }]} />
+      {/* 토글 */}
+      <View style={visual.vocabToggleRow}>
+        <View style={visual.vocabToggleActive}><Text style={visual.vocabToggleTextActive}>영어 숨기기</Text></View>
+        <View style={visual.vocabToggle}><Text style={visual.vocabToggleText}>한국어 숨기기</Text></View>
       </View>
-      {/* 문제 */}
-      <Text style={visual.quizQuestion}>"Sofa"의 한국어 뜻은?</Text>
-      {/* 보기 */}
-      <View style={visual.optionsGrid}>
-        {['소파', '의자', '침대', '책상'].map((opt, i) => (
-          <View key={opt} style={[visual.optionBtn, i === 0 && visual.optionCorrect]}>
-            <Text style={visual.optionText}>{opt}</Text>
+      {/* 단어 카드 3개 */}
+      {words.map((w) => (
+        <View key={w.word} style={visual.vocabWordCard}>
+          <View style={visual.vocabTtsBtn}><Text style={{ fontSize: 14 }}>🔊</Text></View>
+          <View style={{ flex: 1 }}>
+            {/* 영어 가리기 */}
+            <View style={visual.vocabCover}><Text style={visual.vocabCoverText}>{'■'.repeat(w.word.length)}</Text></View>
+            <Text style={visual.vocabKo}>{w.meaning}</Text>
+          </View>
+          <Text style={{ fontSize: 18, color: w.fav ? '#7C3AED' : '#374151' }}>{w.fav ? '♥' : '♡'}</Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+// Slide 4: 알림 설정 — @design/홈 화면 Example.png 알림 카드 참조
+function NotifVisual() {
+  const days = ['월', '화', '수', '목', '금', '토', '일'];
+  return (
+    <View style={visual.notifContainer}>
+      {/* 전화 아이콘 */}
+      <View style={visual.notifPhoneWrap}>
+        <View style={visual.notifPhoneCircle}>
+          <Text style={{ fontSize: 36 }}>📞</Text>
+        </View>
+        <View style={visual.notifRing1} />
+        <View style={visual.notifRing2} />
+      </View>
+      {/* 알림 카드 */}
+      <View style={visual.notifCard}>
+        <View style={visual.notifCardLeft}>
+          <View style={visual.notifBell}><Text style={{ fontSize: 18 }}>🔔</Text></View>
+        </View>
+        <View style={{ flex: 1, gap: 6 }}>
+          <Text style={visual.notifTime}>오후 13:02</Text>
+          <View style={visual.notifDaysBadge}>
+            <Text style={visual.notifDaysText}>매주 월·화·수·목·금·토·일</Text>
+          </View>
+        </View>
+        {/* 토글 (ON 표시) */}
+        <View style={visual.notifToggleOn}>
+          <View style={visual.notifToggleThumb} />
+        </View>
+      </View>
+      {/* 요일 pill */}
+      <View style={visual.notifDayRow}>
+        {days.map((d) => (
+          <View key={d} style={visual.notifDayPill}>
+            <Text style={visual.notifDayText}>{d}</Text>
           </View>
         ))}
       </View>
-    </View>
-  );
-}
-
-// Slide 4: GNB 탭 안내 — @design/seemso_depth40_tabA_search.png GNB 참조
-function GnbVisual() {
-  const tabs = [
-    { icon: '🏠', label: '홈', desc: '오늘의 목표와\n진척도 확인' },
-    { icon: '🗺️', label: '장소', desc: '지도 탐험으로\n새 장소 발견' },
-    { icon: '📋', label: '상황', desc: '원하는 상황을\n검색·집중 학습' },
-    { icon: '🔍', label: '단어', desc: '학습 단어를\n모아 복습' },
-    { icon: '⚙️', label: '설정', desc: '앱 환경\n설정' },
-  ];
-  return (
-    <View style={visual.gnbContainer}>
-      {tabs.map((tab) => (
-        <View key={tab.label} style={visual.gnbItem}>
-          <View style={visual.gnbIconWrap}>
-            <Text style={visual.gnbIcon}>{tab.icon}</Text>
-          </View>
-          <Text style={visual.gnbLabel}>{tab.label}</Text>
-          <Text style={visual.gnbDesc}>{tab.desc}</Text>
-        </View>
-      ))}
+      <Text style={visual.notifCallHint}>📲 매일 정해진 시간에 알림이 도착해요!</Text>
     </View>
   );
 }
@@ -173,7 +203,16 @@ function GnbVisual() {
 const SLIDES: OnboardingSlide[] = [
   {
     id: '1',
-    tag: '지도 기반 탐색',
+    tag: '알림 설정',
+    tagColor: Colors.xpGoldDark,
+    title: '매일 정해진 시간에\n영어 공부 알림을 받아요',
+    subtitle: '오늘 공부를 잊지 않도록 매일 정해진 시간에 알림(전화)을 받아보세요.',
+    visual: <NotifVisual />,
+    gradientColors: ['#FFFBEB', '#FEF3C7'],
+  },
+  {
+    id: '2',
+    tag: '지도 탐색',
     tagColor: Colors.success,
     title: '가상 세계를 탐험하며\n영어를 마스터해요',
     subtitle: '지도 위 아바타를 조이스틱으로 조종해 장소를 발견하고 실전 영어를 배워요.',
@@ -181,31 +220,22 @@ const SLIDES: OnboardingSlide[] = [
     gradientColors: ['#ECFDF5', '#D1FAE5'],
   },
   {
-    id: '2',
-    tag: '실전 롤플레잉',
+    id: '3',
+    tag: '상황 대화',
     tagColor: Colors.primary,
-    title: 'NPC와 대화하며\n실제 상황을 연습해요',
-    subtitle: 'AI NPC가 감정과 함께 반응해요. 음성 STT로 직접 말하고 즉시 피드백을 받아요.',
-    visual: <DialogueVisual />,
+    title: 'AI NPC와 영상통화로\n실전 영어를 익혀요',
+    subtitle: '실생활 상황을 가정한 AI와 대화하며 자연스러운 영어 표현을 익혀보세요.',
+    visual: <VideoCallVisual />,
     gradientColors: ['#EFF6FF', '#DBEAFE'],
   },
   {
-    id: '3',
-    tag: '게이미피케이션',
-    tagColor: Colors.danger,
-    title: '추격자를 피해 퀴즈를 풀고\n보상을 획득해요',
-    subtitle: '타이머가 줄어드는 긴장감! 정답을 맞히면 XP와 배지를 획득해요.',
-    visual: <QuizVisual />,
-    gradientColors: ['#FFF5F5', '#FEE2E2'],
-  },
-  {
     id: '4',
-    tag: '5가지 핵심 탭',
-    tagColor: Colors.xpGoldDark,
-    title: 'Seem_so의 모든 기능을\n한눈에 살펴봐요',
-    subtitle: '홈에서 시작해 지도·상황·단어장을 넘나드는 학습 루프로 매일 성장해요.',
-    visual: <GnbVisual />,
-    gradientColors: ['#FFFBEB', '#FEF3C7'],
+    tag: '단어 복습',
+    tagColor: '#7C3AED',
+    title: '학습한 단어는 자동 저장,\n언제든 다시 복습해요',
+    subtitle: '학습한 단어는 자동으로 저장되어 언제든 다시 복습할 수 있어요.',
+    visual: <VocabVisual />,
+    gradientColors: ['#F5F3FF', '#EDE9FE'],
   },
 ];
 
@@ -216,20 +246,27 @@ interface Props {
 
 export default function OnboardingScreen({ onComplete }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  // ref로 즉시 추적 — onViewableItemsChanged가 웹에서 지연되는 문제 방지
+  const currentIndexRef = useRef(0);
   const flatListRef = useRef<FlatList<OnboardingSlide>>(null);
   const scrollX = useRef(new Animated.Value(0)).current;
 
   const handleViewableItemsChanged = useRef(
     ({ viewableItems }: { viewableItems: ViewToken[] }) => {
       if (viewableItems.length > 0 && viewableItems[0].index !== null) {
+        currentIndexRef.current = viewableItems[0].index;
         setCurrentIndex(viewableItems[0].index);
       }
     }
   ).current;
 
   const goNext = () => {
-    if (currentIndex < SLIDES.length - 1) {
-      flatListRef.current?.scrollToIndex({ index: currentIndex + 1, animated: true });
+    // ref에서 최신 인덱스를 읽어 스크롤 직후에도 정확히 동작
+    const next = currentIndexRef.current + 1;
+    if (next < SLIDES.length) {
+      currentIndexRef.current = next;   // 버튼 누를 때 즉시 ref 갱신
+      setCurrentIndex(next);            // UI(도트·버튼 텍스트) 갱신
+      flatListRef.current?.scrollToOffset({ offset: next * width, animated: true });
     } else {
       onComplete();
     }
@@ -256,6 +293,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         bounces={false}
+        getItemLayout={(_, index) => ({ length: width, offset: width * index, index })}
         onScroll={(e: NativeSyntheticEvent<NativeScrollEvent>) => {
           scrollX.setValue(e.nativeEvent.contentOffset.x);
         }}
@@ -410,165 +448,64 @@ const visual = StyleSheet.create({
     borderRadius: Radius.full,
   },
 
-  // 대화 비주얼
-  dialogueContainer: {
-    width: width * 0.85,
-    backgroundColor: '#fff',
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    ...Shadow.md,
-    gap: Spacing.sm,
+  // ── Slide 2: 영상통화 비주얼 ──────────────────────────────────
+  vcContainer: { width: width * 0.82, gap: 10, alignItems: 'center' },
+  vcScreen: {
+    width: '100%', height: 160,
+    backgroundColor: '#1A1440', borderRadius: 16,
+    alignItems: 'center', justifyContent: 'center',
+    position: 'relative', overflow: 'hidden',
   },
-  dialogueHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    paddingBottom: Spacing.sm,
-  },
-  categoryChip: {
-    backgroundColor: Colors.categoryHome + '33',
-    borderRadius: Radius.full,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  categoryChipText: { fontSize: Typography.xs, color: Colors.categoryHome, fontWeight: Typography.semibold },
-  dialogueTitle: { fontSize: Typography.sm, fontWeight: Typography.semibold, color: Colors.textPrimary, flex: 1 },
-  dialogueProgress: { fontSize: Typography.xs, color: Colors.textSecondary },
-  npcBubbleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
-  npcAvatar: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: Colors.bgTertiary,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  npcBubble: {
-    backgroundColor: Colors.bgSecondary,
-    borderRadius: Radius.md,
-    borderTopLeftRadius: 4,
-    padding: Spacing.sm,
-    maxWidth: '75%',
-  },
-  npcText: { fontSize: Typography.sm, color: Colors.textPrimary, lineHeight: 18 },
-  userBubbleRow: { flexDirection: 'row', justifyContent: 'flex-end' },
-  userBubble: {
-    backgroundColor: Colors.primaryLight,
-    borderRadius: Radius.md,
-    borderTopRightRadius: 4,
-    padding: Spacing.sm,
-    maxWidth: '75%',
-  },
-  userText: { fontSize: Typography.sm, color: '#fff', lineHeight: 18 },
-  replyLabel: { fontSize: Typography.xs, color: Colors.textTertiary, textAlign: 'center' },
-  replyOption: {
-    borderWidth: 1,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    padding: Spacing.sm,
-  },
-  replyText: { fontSize: Typography.xs, color: Colors.textPrimary },
+  vcLiveBadge: { position: 'absolute', top: 10, left: 10, flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(239,68,68,0.85)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, gap: 4 },
+  vcLiveDot:   { width: 6, height: 6, borderRadius: 3, backgroundColor: '#fff' },
+  vcLiveText:  { fontSize: 10, fontWeight: '700', color: '#fff' },
+  vcAvatar:    { width: 64, height: 64, borderRadius: 32, backgroundColor: 'rgba(124,58,237,0.3)', alignItems: 'center', justifyContent: 'center' },
+  vcAvatarEmoji:{ fontSize: 36 },
+  vcNpcName:   { fontSize: 12, color: 'rgba(255,255,255,0.7)', marginTop: 6 },
+  vcWaveRow:   { flexDirection: 'row', gap: 4, alignItems: 'center', marginTop: 6 },
+  vcWaveBar:   { width: 4, borderRadius: 2, backgroundColor: '#7C3AED' },
+  vcSubtitle:  { backgroundColor: '#1E3A5F', borderRadius: 12, padding: 12, width: '100%' },
+  vcSubtitleText: { fontSize: 13, color: '#fff', textAlign: 'center', lineHeight: 19, fontWeight: '500' },
+  vcControls:  { flexDirection: 'row', gap: 12, alignItems: 'center' },
+  vcSelfView:  { width: 44, height: 44, borderRadius: 22, backgroundColor: '#374151', alignItems: 'center', justifyContent: 'center' },
+  vcCtrlBtn:   { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
 
-  // 퀴즈 비주얼
-  quizContainer: {
-    width: width * 0.85,
-    backgroundColor: '#fff',
-    borderRadius: Radius.xl,
-    padding: Spacing.base,
-    alignItems: 'center',
-    ...Shadow.lg,
-    gap: Spacing.sm,
-  },
-  chaserBadge: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#FCA5A5',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  chaserBadgeEmoji: { fontSize: 28 },
-  quizCaption: { fontSize: Typography.sm, fontWeight: Typography.semibold, color: Colors.textPrimary },
-  timerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
-    alignItems: 'center',
-  },
-  timerLabel: { fontSize: Typography.xs, color: Colors.textSecondary },
-  timerNumber: { fontSize: Typography.sm, fontWeight: Typography.bold, color: Colors.textPrimary },
-  timerBar: {
-    flexDirection: 'row',
-    width: '100%',
-    height: 8,
-    borderRadius: Radius.full,
-    overflow: 'hidden',
-  },
-  timerFill: { height: '100%' },
-  quizQuestion: {
-    fontSize: Typography.md,
-    fontWeight: Typography.bold,
-    color: Colors.textPrimary,
-    textAlign: 'center',
-  },
-  optionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Spacing.sm,
-    width: '100%',
-  },
-  optionBtn: {
-    width: (width * 0.85 - Spacing.base * 2 - Spacing.sm) / 2,
-    borderWidth: 1.5,
-    borderColor: Colors.border,
-    borderRadius: Radius.md,
-    paddingVertical: 12,
-    alignItems: 'center',
-  },
-  optionCorrect: {
-    borderColor: Colors.success,
-    borderStyle: 'dashed',
-    backgroundColor: Colors.successBg,
-  },
-  optionText: { fontSize: Typography.base, fontWeight: Typography.medium, color: Colors.textPrimary },
+  // ── Slide 3: 단어장 비주얼 (@design/나만의 단어장.png) ─────────
+  vocabContainer: { width: width * 0.82, backgroundColor: '#1F2937', borderRadius: 16, padding: 14, gap: 10, borderWidth: 1, borderColor: '#374151' },
+  vocabHeader:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  vocabSessionLabel:{ fontSize: 10, fontWeight: '700', color: '#6B7280', letterSpacing: 1 },
+  vocabCount:     { fontSize: 12, fontWeight: '600', color: '#9CA3AF' },
+  vocabProgressTrack:{ height: 6, backgroundColor: '#374151', borderRadius: 3, overflow: 'hidden' },
+  vocabProgressFill:{ height: '100%', width: '20%', borderRadius: 3 },
+  vocabToggleRow: { flexDirection: 'row', backgroundColor: '#111827', borderRadius: 10, padding: 3, gap: 3 },
+  vocabToggleActive:{ flex: 1, backgroundColor: '#7C3AED', borderRadius: 8, paddingVertical: 7, alignItems: 'center' },
+  vocabToggle:    { flex: 1, borderRadius: 8, paddingVertical: 7, alignItems: 'center' },
+  vocabToggleTextActive:{ fontSize: 11, fontWeight: '700', color: '#fff' },
+  vocabToggleText:{ fontSize: 11, fontWeight: '600', color: '#6B7280' },
+  vocabWordCard:  { backgroundColor: '#111827', borderRadius: 10, padding: 10, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#374151' },
+  vocabTtsBtn:    { width: 32, height: 32, borderRadius: 16, backgroundColor: '#374151', alignItems: 'center', justifyContent: 'center' },
+  vocabCover:     { backgroundColor: '#374151', borderRadius: 4, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start', marginBottom: 3 },
+  vocabCoverText: { fontSize: 10, color: '#374151', letterSpacing: 2 },
+  vocabKo:        { fontSize: 12, color: '#D1D5DB' },
 
-  // GNB 비주얼
-  gnbContainer: {
-    flexDirection: 'row',
-    width: width * 0.9,
-    backgroundColor: '#fff',
-    borderRadius: Radius.lg,
-    padding: Spacing.md,
-    ...Shadow.md,
-    justifyContent: 'space-around',
-    gap: 4,
-  },
-  gnbItem: { alignItems: 'center', flex: 1 },
-  gnbIconWrap: {
-    width: 44,
-    height: 44,
-    borderRadius: Radius.md,
-    backgroundColor: Colors.bgSecondary,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 4,
-  },
-  gnbIcon: { fontSize: 22 },
-  gnbLabel: {
-    fontSize: Typography.xs,
-    fontWeight: Typography.semibold,
-    color: Colors.textPrimary,
-    marginBottom: 4,
-  },
-  gnbDesc: {
-    fontSize: 9,
-    color: Colors.textSecondary,
-    textAlign: 'center',
-    lineHeight: 13,
-  },
+  // ── Slide 4: 알림 설정 비주얼 (@design/홈 화면 Example.png) ────
+  notifContainer: { width: width * 0.82, alignItems: 'center', gap: 12 },
+  notifPhoneWrap: { alignItems: 'center', justifyContent: 'center', width: 100, height: 100, position: 'relative' },
+  notifPhoneCircle:{ width: 70, height: 70, borderRadius: 35, backgroundColor: '#FEF3C7', alignItems: 'center', justifyContent: 'center', zIndex: 2 },
+  notifRing1:     { position: 'absolute', width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: 'rgba(249,115,22,0.3)', zIndex: 1 },
+  notifRing2:     { position: 'absolute', width: 100, height: 100, borderRadius: 50, borderWidth: 2, borderColor: 'rgba(249,115,22,0.15)', zIndex: 0 },
+  notifCard:      { width: '100%', backgroundColor: '#1F2937', borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: '#374151' },
+  notifCardLeft:  {},
+  notifBell:      { width: 40, height: 40, borderRadius: 20, backgroundColor: '#374151', alignItems: 'center', justifyContent: 'center' },
+  notifTime:      { fontSize: 18, fontWeight: '700', color: '#F9FAFB' },
+  notifDaysBadge: { backgroundColor: 'rgba(124,58,237,0.2)', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3, alignSelf: 'flex-start' },
+  notifDaysText:  { fontSize: 10, fontWeight: '600', color: '#7C3AED' },
+  notifToggleOn:  { width: 42, height: 24, borderRadius: 12, backgroundColor: '#7C3AED', justifyContent: 'center', paddingHorizontal: 3 },
+  notifToggleThumb:{ width: 18, height: 18, borderRadius: 9, backgroundColor: '#fff', alignSelf: 'flex-end' },
+  notifDayRow:    { flexDirection: 'row', gap: 6 },
+  notifDayPill:   { width: 34, height: 34, borderRadius: 17, backgroundColor: '#7C3AED', alignItems: 'center', justifyContent: 'center' },
+  notifDayText:   { fontSize: 11, fontWeight: '700', color: '#fff' },
+  notifCallHint:  { fontSize: 12, color: Colors.xpGoldDark, fontWeight: '600', textAlign: 'center' },
 });
 
 // ─── 메인 스타일 ───────────────────────────────────────────────────
